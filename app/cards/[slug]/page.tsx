@@ -32,9 +32,9 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const keywords = card.keywords ? JSON.parse(card.keywords) : [];
   const description = card.summary || `Explore the ${card.name} tarot card and discover TED talks that embody its wisdom.`;
 
-  // Static Supabase URL > dynamic Satori generator
+  // Static Supabase share image > site default (no per-request image generation)
   const ogImageUrl = card.shareImageUrl
-    || `https://tarottalks.app/cards/${card.slug}/opengraph-image`;
+    || 'https://tarottalks.app/opengraph-image.png';
 
   return {
     title: `${card.name} - TarotTALKS`,

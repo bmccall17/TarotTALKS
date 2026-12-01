@@ -8,6 +8,7 @@
  */
 
 import { ImageResponse } from 'next/og';
+import { IMAGE_CDN_CACHE_HEADERS } from '@/lib/utils/cache-headers';
 import { NextRequest } from 'next/server';
 import { getCardWithMappings } from '@/lib/db/queries/cards';
 import { readFile } from 'fs/promises';
@@ -83,7 +84,7 @@ export async function GET(
           Card Not Found: {slug}
         </div>
       ),
-      { ...size, ...fontOptions }
+      { ...size, ...fontOptions, headers: IMAGE_CDN_CACHE_HEADERS }
     );
   }
 
@@ -234,7 +235,7 @@ export async function GET(
           </div>
         </div>
       ),
-      { ...size, ...fontOptions }
+      { ...size, ...fontOptions, headers: IMAGE_CDN_CACHE_HEADERS }
     );
   }
 
@@ -420,6 +421,6 @@ export async function GET(
         </div>
       </div>
     ),
-    { ...size, ...fontOptions }
+    { ...size, ...fontOptions, headers: IMAGE_CDN_CACHE_HEADERS }
   );
 }

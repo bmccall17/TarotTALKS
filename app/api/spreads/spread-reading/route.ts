@@ -29,6 +29,7 @@ import {
 } from '@/lib/services/gemini';
 import { searchYouTube, type YouTubeResult, type SearchYouTubeOptions } from '@/lib/services/youtube';
 import { logApiCall } from '@/lib/db/queries/api-usage';
+import { checkRateLimit } from '@/lib/utils/rate-limit';
 
 // 4 sequential external calls (Gemini x3 + YouTube) — needs more than Vercel's 10s default
 export const maxDuration = 60;
@@ -43,6 +44,22 @@ interface RequestBody {
 }
 
 export async function POST(request: Request) {
+  // Each reading is up to 3 Gemini calls + a YouTube search + DB writes.
+  // Cap per client IP so a bot or a stuck client can't burn CPU and quota.
+  // In-memory per function instance: a speed bump, not a hard guarantee.
+  const ip = request.headers.get('x-forwarded-for')?.split(',')[0]?.trim()
+    || request.headers.get('x-real-ip')
+    || 'unknown';
+  if (
+    !checkRateLimit(`spread-reading:min:${ip}`, 5, 60_000) ||
+    !checkRateLimit(`spread-reading:hour:${ip}`, 30, 60 * 60_000)
+  ) {
+    return NextResponse.json(
+      { error: 'Too many readings. Take a breath and try again in a few minutes.' },
+      { status: 429, headers: { 'Retry-After': '60' } }
+    );
+  }
+
   try {
     const body: RequestBody = await request.json();
     const { cardIds, focusType, focusText, save: requestedSave = true, skipAI = false, sessionId } = body;

@@ -30,10 +30,10 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 
   const description = talk.description || `A TED talk by ${talk.speakerName}`;
 
-  // Static Supabase URL > raw thumbnail > dynamic Satori generator
+  // Static Supabase share image > raw thumbnail > site default (no per-request image generation)
   const ogImageUrl = talk.shareImageUrl
     || talk.thumbnailUrl
-    || `https://tarottalks.app/talks/${slug}/opengraph-image`;
+    || 'https://tarottalks.app/opengraph-image.png';
 
   return {
     title: `${talk.title} - TarotTALKS`,

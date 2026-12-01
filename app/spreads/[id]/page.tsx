@@ -4,6 +4,16 @@ import { getSpreadByShortId } from '@/lib/db/queries/spreads';
 import { SpreadPageContent } from './SpreadPageContent';
 import { POSITION_LABELS } from '@/lib/spread-reading/types';
 
+// ISR: a saved spread never changes after creation, so render each one once per
+// day instead of on every request (crawlers included).
+export const revalidate = 86400;
+
+// Empty list = nothing prerendered at build; each spread is rendered on first
+// request and then served from the ISR cache.
+export async function generateStaticParams() {
+  return [];
+}
+
 type Props = {
   params: Promise<{ id: string }>;
 };

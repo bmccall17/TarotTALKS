@@ -1,4 +1,5 @@
 import { ImageResponse } from 'next/og';
+import { IMAGE_CDN_CACHE_HEADERS } from '@/lib/utils/cache-headers';
 import { getSpreadByShortId } from '@/lib/db/queries/spreads';
 import { readFile } from 'fs/promises';
 import { join } from 'path';
@@ -69,7 +70,7 @@ export default async function Image({ params }: { params: Promise<{ id: string }
           Spread Not Found
         </div>
       ),
-      { ...size, ...fontOptions }
+      { ...size, ...fontOptions, headers: IMAGE_CDN_CACHE_HEADERS }
     );
   }
 
@@ -293,6 +294,6 @@ export default async function Image({ params }: { params: Promise<{ id: string }
 
       </div>
     ),
-    { ...size, ...fontOptions }
+    { ...size, ...fontOptions, headers: IMAGE_CDN_CACHE_HEADERS }
   );
 }

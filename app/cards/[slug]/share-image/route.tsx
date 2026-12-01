@@ -1,14 +1,16 @@
 import { ImageResponse } from 'next/og';
+import { IMAGE_CDN_CACHE_HEADERS } from '@/lib/utils/cache-headers';
 import { getCardWithMappings } from '@/lib/db/queries/cards';
 import { readFile } from 'fs/promises';
 import { join } from 'path';
 import { getThumbnailPngUrl } from '@/lib/utils/og-image-helpers';
 
 export const runtime = 'nodejs';
-export const revalidate = 86400; // Cache for 24 hours
-export const size = { width: 1200, height: 630 };
-export const contentType = 'image/png';
-export const alt = 'TarotTALKS Card';
+// Plain route handler (not the opengraph-image file convention) so it does not
+// override the static share image set in generateMetadata. Used by the admin
+// share-image generator; old /opengraph-image and /twitter-image URLs are
+// rewritten here in next.config.ts. Cached at the CDN, not re-rendered per hit.
+const size = { width: 1200, height: 630 };
 
 // Load OpenDyslexic font from local filesystem (more reliable than fetching from URL)
 async function loadFonts() {
@@ -29,7 +31,7 @@ async function loadFonts() {
   }
 }
 
-export default async function Image({ params }: { params: Promise<{ slug: string }> }) {
+async function Image({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
 
   // Load fonts and card data in parallel
@@ -300,4 +302,15 @@ export default async function Image({ params }: { params: Promise<{ slug: string
     ),
     { ...size, ...fontOptions }
   );
+}
+
+export async function GET(
+  _request: Request,
+  context: { params: Promise<{ slug: string }> }
+) {
+  const response = await Image({ params: context.params });
+  for (const [key, value] of Object.entries(IMAGE_CDN_CACHE_HEADERS)) {
+    response.headers.set(key, value);
+  }
+  return response;
 }

@@ -6,6 +6,7 @@
  */
 
 import { ImageResponse } from 'next/og';
+import { IMAGE_CDN_CACHE_HEADERS } from '@/lib/utils/cache-headers';
 import { NextRequest } from 'next/server';
 import { getTalkWithMappedCards } from '@/lib/db/queries/talks';
 import { readFile } from 'fs/promises';
@@ -80,7 +81,7 @@ export async function GET(
           Talk Not Found: {slug}
         </div>
       ),
-      { ...size, ...fontOptions }
+      { ...size, ...fontOptions, headers: IMAGE_CDN_CACHE_HEADERS }
     );
   }
 
@@ -279,6 +280,6 @@ export async function GET(
         )}
       </div>
     ),
-    { ...size, ...fontOptions }
+    { ...size, ...fontOptions, headers: IMAGE_CDN_CACHE_HEADERS }
   );
 }

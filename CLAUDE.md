@@ -78,7 +78,7 @@ When beginning development, suggested order:
 ## Manually added instructions
 ⚠️ **FREE TIER CONSTRAINT:** App must remain FREE - use Gemini Free Tier for AI features. No paid APIs or subscriptions.
 
-⚠️ **GIT RESTRICTION:** Claude must not run, simulate, or suggest any Git commands. All Git-related tasks (init, commit, push, pull, branch, merge, clone, etc.) are strictly handled by the human.
+✅ **GIT:** Claude may run Git commands on this project (log, diff, commit, branch, push, etc.).
 
 ⚠️ **DOMAIN:** The correct domain is **tarottalks.app** (NOT .com, .net, .org, or .io). Always use `https://tarottalks.app` for all URLs referencing the live application.
 

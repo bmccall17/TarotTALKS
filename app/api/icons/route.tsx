@@ -1,7 +1,7 @@
 import { ImageResponse } from 'next/og';
+import { IMMUTABLE_CACHE_HEADERS } from '@/lib/utils/cache-headers';
 import { NextRequest } from 'next/server';
 
-export const runtime = 'edge';
 
 function StarIcon({ size }: { size: number }) {
   const scale = size / 180;
@@ -46,5 +46,6 @@ export async function GET(request: NextRequest) {
   return new ImageResponse(<StarIcon size={finalSize} />, {
     width: finalSize,
     height: finalSize,
+    headers: IMMUTABLE_CACHE_HEADERS,
   });
 }

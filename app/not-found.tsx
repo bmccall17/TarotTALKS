@@ -1,8 +1,12 @@
+'use client';
+
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 
-// Force dynamic rendering so randomization works on each request
-export const dynamic = 'force-dynamic';
+// Static page: every 404 (including bot probes for .php, .env, wp-admin, ...)
+// is served from the CDN instead of server-rendering. The random card is
+// picked in the browser after hydration.
 
 const LOST_CARDS = [
   {
@@ -50,10 +54,20 @@ const LOST_CARDS = [
 ];
 
 export default function NotFound() {
-  const card = LOST_CARDS[Math.floor(Math.random() * LOST_CARDS.length)];
+  const [cardIndex, setCardIndex] = useState<number | null>(null);
+
+  useEffect(() => {
+    setCardIndex(Math.floor(Math.random() * LOST_CARDS.length));
+  }, []);
+
+  // Until the client picks, render The Tower invisibly so layout doesn't jump.
+  const card = LOST_CARDS[cardIndex ?? 0];
+  const revealed = cardIndex !== null;
 
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center px-4 py-12">
+    <div
+      className={`min-h-screen flex flex-col items-center justify-center px-4 py-12 transition-opacity duration-300 ${revealed ? 'opacity-100' : 'opacity-0'}`}
+    >
       {/* Logo */}
       <div className="text-center mb-8">
         <h1 className="text-2xl md:text-3xl font-light text-gray-200/60 tracking-wide">

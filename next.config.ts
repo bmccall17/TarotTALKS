@@ -28,6 +28,21 @@ const nextConfig: NextConfig = {
       },
     ];
   },
+  async rewrites() {
+    // Card/talk share images used to be opengraph-image/twitter-image file
+    // conventions, which silently overrode the static Supabase share images in
+    // generateMetadata and re-ran Satori on every crawler/preview fetch. They
+    // now live at a plain, CDN-cached /share-image route. These rewrites keep
+    // the old URLs (admin share-image generator, campaign scripts, old posts)
+    // working. The OG and Twitter designs were identical, so both map to one.
+    return [
+      { source: '/cards/:slug/opengraph-image', destination: '/cards/:slug/share-image' },
+      { source: '/cards/:slug/twitter-image', destination: '/cards/:slug/share-image' },
+      { source: '/talks/:slug/opengraph-image', destination: '/talks/:slug/share-image' },
+      { source: '/talks/:slug/twitter-image', destination: '/talks/:slug/share-image' },
+      { source: '/spreads/:id/twitter-image', destination: '/spreads/:id/opengraph-image' },
+    ];
+  },
   async headers() {
     return [
       {
