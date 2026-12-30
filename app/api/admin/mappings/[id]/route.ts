@@ -4,6 +4,7 @@ import { deleteMapping, setMappingAsPrimary } from '@/lib/db/queries/admin-mappi
 import { db } from '@/lib/db';
 import { cards, cardTalkMappings } from '@/lib/db/schema';
 import { eq } from 'drizzle-orm';
+import { revalidateTalkPage } from '@/lib/utils/revalidate-talk';
 
 type RouteContext = { params: Promise<{ id: string }> };
 
@@ -25,9 +26,9 @@ export async function DELETE(
       );
     }
 
-    // Get card slug before deleting to revalidate the page
+    // Get card slug and talk before deleting to revalidate both pages
     const cardData = await db
-      .select({ slug: cards.slug })
+      .select({ slug: cards.slug, talkId: cardTalkMappings.talkId })
       .from(cardTalkMappings)
       .innerJoin(cards, eq(cardTalkMappings.cardId, cards.id))
       .where(eq(cardTalkMappings.id, id))
@@ -35,9 +36,10 @@ export async function DELETE(
 
     await deleteMapping(id);
 
-    // Revalidate the card detail page
+    // Revalidate the card and talk detail pages
     if (cardData.length > 0) {
       revalidatePath(`/cards/${cardData[0].slug}`);
+      await revalidateTalkPage(cardData[0].talkId);
     }
     revalidateTag('cards', 'max');
     revalidateTag('talks', 'max');

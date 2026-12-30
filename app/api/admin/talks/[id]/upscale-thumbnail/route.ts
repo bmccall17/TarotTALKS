@@ -4,6 +4,7 @@ import { talks } from '@/lib/db/schema';
 import { eq } from 'drizzle-orm';
 import { downloadAndUploadImage } from '@/lib/supabase/storage';
 import { isSupabaseStorageUrl } from '@/lib/supabase/server';
+import { revalidateTalkPage } from '@/lib/utils/revalidate-talk';
 
 /**
  * POST /api/admin/talks/[id]/upscale-thumbnail
@@ -56,6 +57,8 @@ export async function POST(
       .update(talks)
       .set({ thumbnailUrl: result.url, updatedAt: new Date() })
       .where(eq(talks.id, id));
+
+    await revalidateTalkPage(id);
 
     return NextResponse.json({
       success: true,

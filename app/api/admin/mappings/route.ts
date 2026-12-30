@@ -12,6 +12,7 @@ import { searchTalksForAdmin } from '@/lib/db/queries/admin-talks';
 import { db } from '@/lib/db';
 import { cards } from '@/lib/db/schema';
 import { eq } from 'drizzle-orm';
+import { revalidateTalkPage } from '@/lib/utils/revalidate-talk';
 
 /**
  * GET /api/admin/mappings
@@ -124,6 +125,7 @@ export async function POST(request: NextRequest) {
     if (cardData.length > 0) {
       revalidatePath(`/cards/${cardData[0].slug}`);
     }
+    await revalidateTalkPage(talkId);
     revalidateTag('cards', 'max');
     revalidateTag('talks', 'max');
 

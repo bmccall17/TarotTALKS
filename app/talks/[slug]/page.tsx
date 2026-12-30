@@ -10,8 +10,9 @@ import { SocialLinks } from '@/components/ui/SocialLinks';
 import { SocialTrail } from '@/components/ui/SocialTrail';
 import { getPublicSharesForTalk } from '@/lib/db/queries/public-social-shares';
 
-// ISR: revalidate every hour (talks updated more frequently)
-export const revalidate = 3600;
+// ISR: 24h. Admin edits refresh the page on demand (see revalidateTalkPage). A
+// 1h window meant nearly every crawler hit found a stale page and re-rendered it.
+export const revalidate = 86400;
 
 // Return empty array: don't pre-render at build time, generate on-demand + ISR cache
 export async function generateStaticParams() {

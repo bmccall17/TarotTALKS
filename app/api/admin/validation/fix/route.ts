@@ -4,6 +4,7 @@ import { db } from '@/lib/db';
 import { talks, cardTalkMappings, cards } from '@/lib/db/schema';
 import { eq, and } from 'drizzle-orm';
 import { downloadTalkThumbnail } from '@/lib/utils/download-image';
+import { revalidateTalkPage } from '@/lib/utils/revalidate-talk';
 
 // Validation fix actions:
 // - resolve-duplicate-youtube: Remove YouTube ID from specified talk
@@ -37,6 +38,8 @@ export async function POST(request: NextRequest) {
           .update(talks)
           .set({ youtubeVideoId: null })
           .where(eq(talks.id, talkId));
+
+        await revalidateTalkPage(talkId);
 
         return NextResponse.json({ success: true, message: 'YouTube ID removed' });
       }
@@ -96,6 +99,8 @@ export async function POST(request: NextRequest) {
           .set({ isDeleted: false, deletedAt: null })
           .where(eq(talks.id, talkId));
 
+        await revalidateTalkPage(talkId);
+
         return NextResponse.json({ success: true, message: 'Talk restored' });
       }
 
@@ -127,6 +132,8 @@ export async function POST(request: NextRequest) {
           .update(talks)
           .set({ thumbnailUrl: finalThumbnailUrl })
           .where(eq(talks.id, talkId));
+
+        await revalidateTalkPage(talkId);
 
         return NextResponse.json({
           success: true,
@@ -162,6 +169,8 @@ export async function POST(request: NextRequest) {
           .update(talks)
           .set(updateData)
           .where(eq(talks.id, talkId));
+
+        await revalidateTalkPage(talkId);
 
         return NextResponse.json({ success: true, message: `${field} updated` });
       }

@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { revalidatePath } from 'next/cache';
 import { db } from '@/lib/db';
 import { talks, cards, spreads } from '@/lib/db/schema';
 import { eq } from 'drizzle-orm';
@@ -108,6 +109,7 @@ async function updateShareImageUrl(category: Category, slug: string, url: string
     switch (category) {
       case 'talks':
         await db.update(talks).set({ shareImageUrl: url, updatedAt: new Date() }).where(eq(talks.slug, slug));
+        revalidatePath(`/talks/${slug}`);
         break;
       case 'cards':
         await db.update(cards).set({ shareImageUrl: url, updatedAt: new Date() }).where(eq(cards.slug, slug));
